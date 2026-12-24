@@ -6,21 +6,10 @@ using System.Text;
 using Yx.Shared;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
 namespace DamageProbe {
- // Scoped to one game session. Public per-round decks and rune notes are
- // persisted in the mod data directory, keyed by game id + begin timestamp + uid.
+ // Scoped to one game session. Public per-round decks and opponent mappings
+ // are persisted in the mod data directory.
  internal sealed class RuneHistory {
-    public static readonly int[] Tracked={5001,13008,13021,13022,13023,13007,13015,13009,13002,13004,13019,13005,13014};
-    static readonly HashSet<int> SwitchableXianMo=new HashSet<int>{
-        1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,
-        3001,5010,7036,7094,7116,7135,7147,23069,30014,31014,7155,33002,33007
-    };
-    static readonly HashSet<int> ModeSwitchXianMo=new HashSet<int>{30003,30023};
-    sealed class Entry {
-        public int recentRound,recentSlot=-1,duelRound,duelSlot=-1;
-    }
-    readonly Dictionary<string,Entry> entries=new Dictionary<string,Entry>();
     readonly Dictionary<string,Dictionary<int,List<object>>> decks=new Dictionary<string,Dictionary<int,List<object>>>();
-    readonly Dictionary<string,Dictionary<int,Obj>> marks=new Dictionary<string,Dictionary<int,Obj>>();
     readonly Dictionary<int,string> opponents=new Dictionary<int,string>();
 
     static bool SameRow(List<object> a,List<object> b){
@@ -52,8 +41,6 @@ namespace DamageProbe {
         if(!String.IsNullOrEmpty(uid) && decks.TryGetValue(uid,out list))
             foreach(var pair in list)if(pair.Key<=round){
                 var board=new Obj{{"round",pair.Key},{"cards",pair.Value}};
-                // Do not expose legacy saved xianmo switch / rune marks in the
-                // public build; they were derived from the opponent's temp data.
                 result.Add(board);
         }
         return result;
@@ -73,7 +60,7 @@ namespace DamageProbe {
     string StoreFile()=>storePath;
     public string OwnerUid{get{return self;}}
     public void Clear(){
-        decks.Clear();entries.Clear();marks.Clear();opponents.Clear();round=0;game=0;beginTs=0;characterId=0;self="";
+        decks.Clear();opponents.Clear();round=0;game=0;beginTs=0;characterId=0;self="";
         storeDir="";storePath="";loaded=false;dirty=false;frozen=false;
     }
     public void Begin(long match,long started,long role,string me,int current,string dir){
@@ -82,7 +69,7 @@ namespace DamageProbe {
         // file, so only a real match/session change may clear or reload it.
         bool sameSession=loaded && game==match && beginTs==started && self!="";
         if(!sameSession){
-            decks.Clear();entries.Clear();marks.Clear();opponents.Clear();round=0;loaded=false;dirty=false;storeDir="";storePath="";frozen=false;
+            decks.Clear();opponents.Clear();round=0;loaded=false;dirty=false;storeDir="";storePath="";frozen=false;
             game=match;beginTs=started;characterId=role;self=me;
         }
         dir=dir??"";
@@ -112,20 +99,6 @@ namespace DamageProbe {
             ds[deck.Key]=rows;
         }
         root["decks"]=ds;
-        var es=new Obj();
-        foreach(var pair in entries){
-            var e=pair.Value;
-            es[pair.Key]=new Obj{{"recentRound",e.recentRound},{"recentSlot",e.recentSlot},
-                {"duelRound",e.duelRound},{"duelSlot",e.duelSlot}};
-        }
-        root["entries"]=es;
-        var ms=new Obj();
-        foreach(var mark in marks){
-            var byRound=new Obj();
-            foreach(var pair in mark.Value)byRound[pair.Key.ToString(CultureInfo.InvariantCulture)]=pair.Value;
-            ms[mark.Key]=byRound;
-        }
-        root["marks"]=ms;
         var os=new Obj();
         foreach(var pair in opponents)os[pair.Key.ToString(CultureInfo.InvariantCulture)]=pair.Value;
         root["opponents"]=os;
@@ -136,9 +109,9 @@ namespace DamageProbe {
             if(path=="" || !File.Exists(path))return false;
             var root=Json.ParseObject(File.ReadAllText(path));
             if(root==null || Convert.ToInt32(Json.GetNumber(root,"version",0))!=1)return false;
-            // Older public builds persisted opponent hands. Drop that field on
-            // the next normal save; the current build never reads it.
-            bool legacyHands=root.ContainsKey("hands");
+            // Older public builds persisted extra fields. Drop them on the next
+            // normal save; the current build never reads them.
+            bool legacy=root.ContainsKey("hands") || root.ContainsKey("entries") || root.ContainsKey("marks");
             bool added=false;
             var ds=Json.GetObject(root,"decks");
             if(ds!=null)foreach(var pair in ds){
@@ -153,34 +126,13 @@ namespace DamageProbe {
                     list[when]=new List<object>(cards);added=true;
                 }
             }
-            var es=Json.GetObject(root,"entries");
-            if(es!=null)foreach(var pair in es){
-                var v=pair.Value as Obj;if(v==null)continue;
-                int rr=(int)Json.GetNumber(v,"recentRound",0),rs=(int)Json.GetNumber(v,"recentSlot",-1);
-                int dr=(int)Json.GetNumber(v,"duelRound",0),dslot=(int)Json.GetNumber(v,"duelSlot",-1);
-                Entry e;
-                if(!entries.TryGetValue(pair.Key,out e)){e=new Entry();entries[pair.Key]=e;added=true;}
-                if(rr>e.recentRound){e.recentRound=rr;e.recentSlot=rs;added=true;}
-                if(dr>e.duelRound){e.duelRound=dr;e.duelSlot=dslot;added=true;}
-            }
-            var ms=Json.GetObject(root,"marks");
-            if(ms!=null)foreach(var uid in ms){
-                var byRound=uid.Value as Obj;if(byRound==null)continue;
-                Dictionary<int,Obj> target;
-                if(!marks.TryGetValue(uid.Key,out target))marks[uid.Key]=target=new Dictionary<int,Obj>();
-                foreach(var pair in byRound){
-                    int when;if(!int.TryParse(pair.Key,out when) || target.ContainsKey(when))continue;
-                    var top=pair.Value as Obj;if(top==null)continue;
-                    target[when]=new Obj{{"marks",Json.GetString(top,"marks","")}};added=true;
-                }
-            }
             var os=Json.GetObject(root,"opponents");
             if(os!=null)foreach(var pair in os){
                 int when;string uid=pair.Value as string;
                 if(!int.TryParse(pair.Key,out when) || String.IsNullOrEmpty(uid) || opponents.ContainsKey(when))continue;
                 opponents[when]=uid;added=true;
             }
-            return added || legacyHands;
+            return added || legacy;
         }catch(Exception){return false;}
     }
     string LatestRealGameFile(){
@@ -241,18 +193,7 @@ namespace DamageProbe {
         if(String.IsNullOrEmpty(pub.uid) || String.IsNullOrEmpty(opponent))return;
         RememberDeck(pub,when);
         // Public build records public decks only. Do not read another
-        // player's private xianMoData or record their xianmo switch states.
-    }
-    public Obj For(string uid,List<int> owned){
-        if(String.IsNullOrEmpty(uid) || owned==null)return null;
-        var found=new Obj();
-        foreach(int id in Tracked){
-            Entry e;
-            if(!owned.Contains(id) || !entries.TryGetValue(uid+"/"+id.ToString(CultureInfo.InvariantCulture),out e))continue;
-            found[id.ToString(CultureInfo.InvariantCulture)]=new Obj{{"duelRound",e.duelRound},{"duelSlot",e.duelSlot},
-                                        {"recentRound",e.recentRound},{"recentSlot",e.recentSlot}};
-        }
-        return found.Count==0?null:found;
+        // player's private data.
     }
  }
 }

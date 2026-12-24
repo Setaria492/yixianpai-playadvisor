@@ -11,7 +11,7 @@ using Yx.Shared;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
 
 namespace DamageProbe {
-    // Formal 1.0.1 entry: snapshot publisher, one-click board placement (via the
+    // Formal 1.0.2 entry: snapshot publisher, one-click board placement (via the
  // SDK PlacementApi), and independent WebView2 host lifetime.
  public sealed partial class Probe:YxMod {
     const float SnapshotInterval=0.30f;
@@ -25,7 +25,7 @@ namespace DamageProbe {
     public override void OnLoad(ModContext ctx){
         if(!ctx.Input.RegisterHotkey("toggle","Ctrl+Alt+Z",ToggleWindow))
             ctx.Log.Warn("Ctrl+Alt+Z 已占用");
-        ctx.Log.Info("DamageProbe 1.0.1 ready");
+        ctx.Log.Info("DamageProbe 1.0.2 ready");
         try{CardUi.EnsureCardPool();}catch{}
         if(ctx.Native==null || !ctx.Native.IsAvailable("drawer")){
             ctx.Log.Warn("drawer 原生库不可用，独立悬浮窗未启动");

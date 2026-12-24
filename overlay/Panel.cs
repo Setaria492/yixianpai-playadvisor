@@ -54,10 +54,10 @@ namespace DamageProbe {
     }
     readonly RuneHistory history=new RuneHistory();
     string searchSession;
-    Obj PreviousRunes(string self,int characterId,int round,FoeRead foe){
+    void UpdateHistory(string self,int characterId,int round,FoeRead foe){
         try{
             var m=BattleManager.Instance;
-            if(m==null || m.currentGameStatus==null || m.currentGameStatus.round!=round)return null;
+            if(m==null || m.currentGameStatus==null || m.currentGameStatus.round!=round)return;
             searchSession=m.currentGameStatus.codeId.ToString(CultureInfo.InvariantCulture)+"/"+
                 m.currentGameStatus.beginTs.ToString(CultureInfo.InvariantCulture)+"/"+self;
             history.Begin(m.currentGameStatus.codeId,m.currentGameStatus.beginTs,characterId,self,round,dataDir);
@@ -85,9 +85,7 @@ namespace DamageProbe {
             history.Capture(m.currentAllBattleResults);
             history.Capture(BattleManager.currentBattleResult);
             history.Flush();
-            if(foe.Matched && foe.Known)return history.For(foe.Player.uid,foe.Strategies);
         }catch(Exception){ /* history is optional on clients which omit past results */ }
-        return null;
     }
     sealed class FoeRead {
         public Proto.BattlePlayerData Player;
@@ -188,7 +186,7 @@ namespace DamageProbe {
         return new Obj{{"known",owned!=null},{"items",items}};
     }
     static Obj Pending(string status,string message){
-        return new Obj{{"status",status},{"message",message},{"version","1.0.1"}};
+        return new Obj{{"status",status},{"message",message},{"version","1.0.2"}};
     }
     Obj BuildPacket(){
         // The last battle has no following placement tick to pick up its
@@ -239,7 +237,7 @@ namespace DamageProbe {
         diagStage="foe";
         int round=roundInfo.Value;
         var fo=ReadFoe(p,round);
-            var runeHistory=PreviousRunes(p.uid,p.characterId,round,fo);
+            UpdateHistory(p.uid,p.characterId,round,fo);
             string originalOpponent=history.OpponentForRound(round);
             if(p.uid!=history.OwnerUid)
                 originalOpponent=fo.Matched && fo.Player!=null?fo.Player.uid:null;
@@ -364,9 +362,9 @@ namespace DamageProbe {
             debug["players"]=debugPlayers;
         }
         return new Obj{
-            {"status","ready"},{"version","1.0.1"},{"request",Json.Serialize(request)},
+            {"status","ready"},{"version","1.0.2"},{"request",Json.Serialize(request)},
             {"stats",stats},{"herbs",herbs},{"caption",caption},{"opponent",fo.Caption},
-            {"searchSession",searchSession},{"foeBoards",fo.Matched?history.Boards(uid):null},{"runeHistory",runeHistory},{"foeStatus",fo.Status},{"hp",sim.estimated},{"offset",5},{"source",source},
+            {"searchSession",searchSession},{"foeBoards",fo.Matched?history.Boards(uid):null},{"foeStatus",fo.Status},{"hp",sim.estimated},{"offset",5},{"source",source},
             {"historyBoards",historyBoards},
             {"identity",uid+"/"+N(round)+"/"+N(cards.Count)},{"effects",effects},
             {"runeChoices",runeChoices},{"absorbRune",13020},{"handCount",hand.Count},
