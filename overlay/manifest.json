@@ -1,0 +1,26 @@
+{
+  "id": "com.yxp.playadvisor",
+  "name": "出牌参谋 / PlayAdvisor",
+  "version": "1.0.1",
+  "author": "Setaria",
+  "description": "Ctrl+Alt+Z · 出牌参谋 / PlayAdvisor；支持按当前选中方案一键摆牌。请安装并启用「残局求解」，自动使用同一配置下的求解库和战斗数据。",
+  "sdkVersion": ">=1.0.0 <2.0.0",
+  "entry": "plugins/DamageProbe.dll",
+  "entryType": "DamageProbe.Probe",
+  "natives": [
+    {
+      "name": "drawer",
+      "path": "native/DamageDrawer.dll"
+    }
+  ],
+  "provides": {
+    "hotkeys": [
+      "Ctrl+Alt+Z"
+    ]
+  },
+  "dependencies": [
+    {
+      "id": "com.yx.canju"
+    }
+  ]
+}

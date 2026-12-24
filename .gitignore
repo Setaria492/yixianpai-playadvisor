@@ -1,0 +1,9 @@
+# build outputs and local caches
+overlay/out/
+overlay/test/
+overlay/_scratch/
+overlay/_legacy/
+overlay/.cli/
+dist/
+*.log
+__pycache__/
