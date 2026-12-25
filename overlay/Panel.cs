@@ -186,7 +186,7 @@ namespace DamageProbe {
         return new Obj{{"known",owned!=null},{"items",items}};
     }
     static Obj Pending(string status,string message){
-        return new Obj{{"status",status},{"message",message},{"version","1.0.2"}};
+        return new Obj{{"status",status},{"message",message},{"version","1.0.3"}};
     }
     Obj BuildPacket(){
         // The last battle has no following placement tick to pick up its
@@ -362,7 +362,7 @@ namespace DamageProbe {
             debug["players"]=debugPlayers;
         }
         return new Obj{
-            {"status","ready"},{"version","1.0.2"},{"request",Json.Serialize(request)},
+            {"status","ready"},{"version","1.0.3"},{"request",Json.Serialize(request)},
             {"stats",stats},{"herbs",herbs},{"caption",caption},{"opponent",fo.Caption},
             {"searchSession",searchSession},{"foeBoards",fo.Matched?history.Boards(uid):null},{"foeStatus",fo.Status},{"hp",sim.estimated},{"offset",5},{"source",source},
             {"historyBoards",historyBoards},

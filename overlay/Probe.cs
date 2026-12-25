@@ -11,7 +11,7 @@ using Yx.Shared;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
 
 namespace DamageProbe {
-    // Formal 1.0.2 entry: snapshot publisher, one-click board placement (via the
+    // Formal 1.0.3 entry: snapshot publisher, one-click board placement (via the
  // SDK PlacementApi), and independent WebView2 host lifetime.
  public sealed partial class Probe:YxMod {
     const float SnapshotInterval=0.30f;
@@ -25,7 +25,7 @@ namespace DamageProbe {
     public override void OnLoad(ModContext ctx){
         if(!ctx.Input.RegisterHotkey("toggle","Ctrl+Alt+Z",ToggleWindow))
             ctx.Log.Warn("Ctrl+Alt+Z 已占用");
-        ctx.Log.Info("DamageProbe 1.0.2 ready");
+        ctx.Log.Info("DamageProbe 1.0.3 ready");
         try{CardUi.EnsureCardPool();}catch{}
         if(ctx.Native==null || !ctx.Native.IsAvailable("drawer")){
             ctx.Log.Warn("drawer 原生库不可用，独立悬浮窗未启动");
@@ -56,6 +56,7 @@ namespace DamageProbe {
                 lastPacket="";
                 placing=false;placeId="";placeTarget=null;
                 try{File.Delete(Path.Combine(dir,"place-request.json"));File.Delete(Path.Combine(dir,"place-result.json"));}catch{}
+                CleanLegacyCapture(dir);
             }
             hostOpen=dataDir!="";
             nextRefresh=0;
@@ -212,26 +213,21 @@ namespace DamageProbe {
             if(File.Exists(battleFile))File.Replace(temp,battleFile,null);
             else File.Move(temp,battleFile);
             lastPacket=packet;
-            CaptureFirstThree(packet);
         }catch(Exception e){
             // A host read or another write can briefly hold the file.  Retry on
             // the next tick instead of spamming the game log every frame.
             try{Context.Log.Warn("悬浮窗同步失败 "+e.Message);}catch{}
         }
     }
-    void CaptureFirstThree(string packet){
+    // 1.0.3 upgrade migration: remove debug snapshots left by older builds.
+    // TODO(1.0.4): remove this method and its call in Opened().
+    void CleanLegacyCapture(string dir){
         try{
-            if(dataDir=="")return;
-            var root=Json.ParseObject(packet);
-            var stats=Json.GetObject(root,"stats");
-            int round=stats==null?0:(int)Json.GetNumber(stats,"round",0);
-            if(round<1 || round>3)return;
-            string dir=Path.Combine(dataDir,"capture");
-            Directory.CreateDirectory(dir);
-            string stamp=DateTime.Now.ToString("yyyyMMdd-HHmmss-fff",CultureInfo.InvariantCulture);
-            string name="round-"+round.ToString(CultureInfo.InvariantCulture)+"-"+stamp+".json";
-            File.WriteAllText(Path.Combine(dir,name),packet,new UTF8Encoding(false));
-        }catch{}
+            string path=Path.Combine(dir,"capture");
+            if(Directory.Exists(path))Directory.Delete(path,true);
+        }catch(Exception e){
+            try{Context.Log.Warn("旧快照清理失败 "+e.Message);}catch{}
+        }
     }
  }
 }
