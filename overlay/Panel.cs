@@ -242,6 +242,11 @@ namespace DamageProbe {
             if(p.uid!=history.OwnerUid)
                 originalOpponent=fo.Matched && fo.Player!=null?fo.Player.uid:null;
             var historyBoards=originalOpponent==null?null:history.Boards(originalOpponent);
+        Obj previousBoard92=null;
+        if(round>1)foreach(var item in history.Boards(p.uid)){
+            var hb=item as Obj;
+            if(hb!=null && Convert.ToInt32(hb["round"])==round-1)previousBoard92=hb;
+        }
         var foeP=fo.Player;
         var prev=foeP==null?null:foeP.lastRoundData;
         List<int> foeIds=fo.Known?fo.Strategies:null;
@@ -366,6 +371,7 @@ namespace DamageProbe {
             {"stats",stats},{"herbs",herbs},{"caption",caption},{"opponent",fo.Caption},
             {"searchSession",searchSession},{"foeBoards",fo.Matched?history.Boards(uid):null},{"foeStatus",fo.Status},{"hp",sim.estimated},{"offset",5},{"source",source},
             {"historyBoards",historyBoards},
+            {"previousBoard92",previousBoard92},
             {"identity",uid+"/"+N(round)+"/"+N(cards.Count)},{"effects",effects},
             {"runeChoices",runeChoices},{"absorbRune",13020},{"handCount",hand.Count},
             {"debug",debug}

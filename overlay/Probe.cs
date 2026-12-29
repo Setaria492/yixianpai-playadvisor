@@ -57,6 +57,7 @@ namespace DamageProbe {
                 placing=false;placeId="";placeTarget=null;
                 try{File.Delete(Path.Combine(dir,"place-request.json"));File.Delete(Path.Combine(dir,"place-result.json"));}catch{}
                 CleanLegacyCapture(dir);
+                CleanLegacyHistory(dir);
             }
             hostOpen=dataDir!="";
             nextRefresh=0;
@@ -227,6 +228,18 @@ namespace DamageProbe {
             if(Directory.Exists(path))Directory.Delete(path,true);
         }catch(Exception e){
             try{Context.Log.Warn("旧快照清理失败 "+e.Message);}catch{}
+        }
+    }
+    // 1.0.3 upgrade migration: public builds no longer write history-*.json.
+    // TODO(1.0.4): remove this method and its call in Opened().
+    void CleanLegacyHistory(string dir){
+        try{
+            foreach(string file in Directory.GetFiles(dir,"history-*.json"))
+                File.Delete(file);
+            foreach(string file in Directory.GetFiles(dir,"history-*.json.tmp"))
+                File.Delete(file);
+        }catch(Exception e){
+            try{Context.Log.Warn("旧历史清理失败 "+e.Message);}catch{}
         }
     }
  }
