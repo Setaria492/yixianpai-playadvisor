@@ -3,7 +3,7 @@
   "name": "出牌参谋 / PlayAdvisor",
   "version": "1.0.3",
   "author": "Setaria",
-  "description": "Ctrl+Alt+Z · 出牌参谋 / PlayAdvisor；自带新版求解核与战斗数据，无需安装「残局求解」。支持按当前选中方案一键摆牌。",
+  "description": "Ctrl+Alt+Z · 出牌参谋 / PlayAdvisor；优化了搜索性能，修复部分问题，支持按当前选中方案一键摆牌。",
   "sdkVersion": ">=1.0.0 <2.0.0",
   "entry": "plugins/DamageProbe.dll",
   "entryType": "DamageProbe.Probe",
