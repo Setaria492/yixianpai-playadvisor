@@ -14,7 +14,7 @@
 
 ## 使用
 
-需要 **MOD 管理器 1.0.1 或更高版本**。先下载并安装 [YxModManager 1.0.9 安装包](https://github.com/Airexplosion/yixianpai-mods/releases/download/mod-loader-v1.0.9/YxModManager-1.0.9-setup.exe)（[发布页](https://github.com/Airexplosion/yixianpai-mods/releases/tag/mod-loader-v1.0.9)），再在管理器中安装并启用本 MOD 与前置「残局求解」。进入备战界面后按 **`Ctrl + Alt + Z`** 打开悬浮窗，选择对战模式和行动顺序，点「搜索方案」；搜完切换方案查看逐动出牌和伤害，需要时点「按当前方案摆牌」。
+需要 **MOD 管理器 1.0.1 或更高版本**。先下载并安装 [YxModManager 1.0.9 安装包](https://github.com/Airexplosion/yixianpai-mods/releases/download/mod-loader-v1.0.9/YxModManager-1.0.9-setup.exe)（[发布页](https://github.com/Airexplosion/yixianpai-mods/releases/tag/mod-loader-v1.0.9)），再在管理器中安装并启用本 MOD。1.0.3 起已内置新版求解核与战斗数据，不再需要安装「残局求解」。进入备战界面后按 **`Ctrl + Alt + Z`** 打开悬浮窗，选择对战模式和行动顺序，点「搜索方案」；搜完切换方案查看逐动出牌和伤害，需要时点「按当前方案摆牌」。
 
 ## 一、博弈模式 / 沙包模式
 

@@ -29,3 +29,12 @@
 `overlay/manifest.json`。
 
 `overlay/generate_cards.py` 仅用于从同版战斗配置重新生成 `assets/cards.json`；正常构建直接使用仓库里已有的文件。
+
+公开版 1.0.3 起，`overlay/bundled/` 中的新求解核与战斗数据会一起打入发布包：
+
+- `YxBattleSimBundled.dll` → `native/YxBattleSimBundled.dll`
+- `playadvisor_battle_config.json` → `data/playadvisor_battle_config.json`
+- `playadvisor_card_effects.json` → `data/playadvisor_card_effects.json`
+
+构建脚本会拒绝把 `native/YxBattleSim.dll`、`data/battle_config.json`、
+`data/card_effects.json` 这三个旧 canju 路径打进本 MOD。

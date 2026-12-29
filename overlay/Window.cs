@@ -164,6 +164,14 @@ class Window : Tool {
     Obj catalog;
     // Resolve inside this profile only. Never search PATH or a different profile.
     static string SolverDir(string assistant){
+        // Public 1.0.3 ships its own solver/data under neutral names so it can
+        // run without com.yx.canju and coexist with the original canju mod.
+        if(File.Exists(Path.Combine(assistant,"native","YxBattleSimBundled.dll")) &&
+           File.Exists(Path.Combine(assistant,"data","playadvisor_battle_config.json")) &&
+           File.Exists(Path.Combine(assistant,"data","playadvisor_card_effects.json"))){
+            Log("solver bundled "+assistant);
+            return assistant;
+        }
         const string id="com.yx.canju";
         var parent=Directory.GetParent(assistant).FullName;
         foreach(var dir in Directory.GetDirectories(parent).OrderByDescending(d=>Path.GetFileName(d)==id)){

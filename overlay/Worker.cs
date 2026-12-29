@@ -137,10 +137,16 @@ namespace DamageProbe {
     public static void Init(string mod){
         if(module!=IntPtr.Zero)throw new InvalidOperationException("求解库已加载，请重启助手");
         mod=Path.GetFullPath(mod);
-        var dll=Path.Combine(mod,"native","YxBattleSim.dll");
-        var config=Path.Combine(mod,"data","battle_config.json");
-        foreach(var file in new[]{dll,config,Path.Combine(mod,"data","card_effects.json")})
-            if(!File.Exists(file))throw new FileNotFoundException("残局求解缺少 "+Path.GetFileName(file)+"，请更新或重新安装该前置");
+        var dll=Path.Combine(mod,"native","YxBattleSimBundled.dll");
+        var config=Path.Combine(mod,"data","playadvisor_battle_config.json");
+        var effects=Path.Combine(mod,"data","playadvisor_card_effects.json");
+        if(!File.Exists(dll)||!File.Exists(config)||!File.Exists(effects)){
+            dll=Path.Combine(mod,"native","YxBattleSim.dll");
+            config=Path.Combine(mod,"data","battle_config.json");
+            effects=Path.Combine(mod,"data","card_effects.json");
+        }
+        foreach(var file in new[]{dll,config,effects})
+            if(!File.Exists(file))throw new FileNotFoundException("求解核缺少 "+Path.GetFileName(file)+"，请更新或重新安装本 MOD");
         var db=Json.ParseObject(File.ReadAllText(config));
         BattleCards=Json.GetObject(db,"card");
         XianMo=Json.GetObject(db,"xianmo");
@@ -149,7 +155,7 @@ namespace DamageProbe {
         Race.SetCardTypes(BattleCards);
         // LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32
         module=LoadLibraryExW(dll,IntPtr.Zero,0x1100);
-        if(module==IntPtr.Zero)throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"无法加载残局求解的 YxBattleSim.dll");
+        if(module==IntPtr.Zero)throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(),"无法加载求解核 "+Path.GetFileName(dll));
         yxmod_init=Bind<NativeOp>("yxmod_init");
         yxmod_free=Bind<NativeFree>("yxmod_free");
         solve_start=Bind<NativeOp>("solve_start");solve_poll=Bind<NativeOp>("solve_poll");solve_cancel=Bind<NativeOp>("solve_cancel");

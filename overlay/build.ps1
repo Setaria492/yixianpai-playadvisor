@@ -59,7 +59,7 @@ function Csc([string[]]$arguments){
 }
 
 if(Test-Path -LiteralPath $stage){ Remove-Item -LiteralPath $stage -Recurse -Force }
-foreach($d in @("$stage\plugins","$stage\native","$stage\assets","$stage\licenses")){ New-Item -ItemType Directory -Force $d | Out-Null }
+foreach($d in @("$stage\plugins","$stage\native","$stage\assets","$stage\licenses","$stage\data")){ New-Item -ItemType Directory -Force $d | Out-Null }
 New-Item -ItemType Directory -Force $dist | Out-Null
 
 # ---- 1. plugin (game thread): snapshot + drawer lifetime -------------------
@@ -116,6 +116,13 @@ Copy-Item -LiteralPath "$webview\runtimes\win-x64\native\WebView2Loader.dll" "$s
 Copy-Item -LiteralPath "$overlay\manifest.json" "$stage\manifest.json" -Force
 Copy-Item -LiteralPath "$assets\damage.html" "$stage\assets\damage.html" -Force
 Copy-Item -LiteralPath "$assets\cards.json" "$stage\assets\cards.json" -Force
+$bundled=Join-Path $overlay "bundled"
+Need (Join-Path $bundled "YxBattleSimBundled.dll") "bundled 求解核"
+Need (Join-Path $bundled "playadvisor_battle_config.json") "bundled 战斗配置"
+Need (Join-Path $bundled "playadvisor_card_effects.json") "bundled 卡牌效果"
+Copy-Item -LiteralPath "$bundled\YxBattleSimBundled.dll" "$stage\native\YxBattleSimBundled.dll" -Force
+Copy-Item -LiteralPath "$bundled\playadvisor_battle_config.json" "$stage\data\playadvisor_battle_config.json" -Force
+Copy-Item -LiteralPath "$bundled\playadvisor_card_effects.json" "$stage\data\playadvisor_card_effects.json" -Force
 $licenseStage=Join-Path $stage "assets\licenses"
 New-Item -ItemType Directory -Force $licenseStage | Out-Null
 foreach($f in 'WebView2-LICENSE.txt','WebView2-NOTICE.txt','drawpredict-LICENSE.txt'){
@@ -125,11 +132,12 @@ foreach($f in 'WebView2-LICENSE.txt','WebView2-NOTICE.txt','drawpredict-LICENSE.
 # ---- 5. checks + manifest of hashes -----------------------------------------
 $required=@("manifest.json","plugins\DamageProbe.dll","native\DamageDrawer.dll","native\DamageWindow.exe",
     "native\Microsoft.Web.WebView2.Core.dll","native\Microsoft.Web.WebView2.WinForms.dll",
-    "native\WebView2Loader.dll",
+    "native\WebView2Loader.dll","native\YxBattleSimBundled.dll",
+    "data\playadvisor_battle_config.json","data\playadvisor_card_effects.json",
     "assets\damage.html","assets\cards.json")
 foreach($f in $required){ Need (Join-Path $stage $f) "发布文件" }
 foreach($file in 'native\YxBattleSim.dll','data\battle_config.json','data\card_effects.json'){
-    if(Test-Path -LiteralPath (Join-Path $stage $file)){throw "禁止打包前置资源 $file"}
+    if(Test-Path -LiteralPath (Join-Path $stage $file)){throw "禁止打包与残局求解冲突的旧路径 $file"}
 }
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName | ForEach-Object {
@@ -145,7 +153,7 @@ $info | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$stage\build-info.js
 $packRoot=Join-Path $env:TEMP ("yxpack-"+[Guid]::NewGuid().ToString("N"))
 $packMod=Join-Path $packRoot $modId
 New-Item -ItemType Directory -Force $packMod | Out-Null
-foreach($n in @("manifest.json","plugins","native","assets")){
+foreach($n in @("manifest.json","plugins","native","assets","data")){
     Copy-Item -LiteralPath (Join-Path $stage $n) -Destination $packMod -Recurse
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
