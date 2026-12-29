@@ -90,7 +90,7 @@ $hostRefs=@("$net\mscorlib.dll","$net\System.dll","$net\System.Core.dll","$net\S
     "$webview\lib\net462\Microsoft.Web.WebView2.WinForms.dll")
 $hostOpts=$hostRefs | ForEach-Object { "/reference:$_" }
 $hostOut="$stage\native\DamageWindow.exe"
-$hostSrc=@("$overlay\Window.cs","$overlay\Worker.cs","$overlay\EdgeDrawer.cs",
+$hostSrc=@("$overlay\Window.cs","$overlay\Worker.cs","$overlay\EdgeDrawer.cs","$overlay\Hand93.cs","$overlay\Tags90.cs","$overlay\Bet87.cs","$overlay\Forecast85.cs","$overlay\History92.cs",
     "$root\Race.cs","$root\Scenario.cs","$root\Prediction.cs","$root\EffectNames.cs")
 Csc (@("/nologo","/noconfig","/nostdlib","/langversion:latest","/platform:x64","/unsafe","/target:winexe","/optimize+","/out:$hostOut") + $hostOpts + $hostSrc)
 Write-Output "host compiled -> $hostOut"

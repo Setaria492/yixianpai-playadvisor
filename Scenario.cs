@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Yx.Shared;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
@@ -8,7 +8,7 @@ namespace DamageProbe {
  public sealed class Scenario {
     public readonly List<int> effects=new List<int>();
     public readonly Dictionary<int,int> values=new Dictionary<int,int>();
-    public int slots,estimated,offset=5,level,round;
+    public int slots,estimated,offset=0,level,round;
     public string identity="",source="";
     public bool soundKnown;
     public int Hp {get{return Math.Max(1,estimated+offset);}}
@@ -38,7 +38,7 @@ namespace DamageProbe {
         if(uid=="demo"){level=5;estimated=115;}
         if(!changed)return false;
         if(!identity.StartsWith(uid+"/"+N(n)+"/")){
-            values.Clear();offset=uid=="demo"?0:5;
+            values.Clear();offset=0;
         }
         identity=key;
         effects.Clear();effects.Add(1005);

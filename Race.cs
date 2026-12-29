@@ -7,7 +7,10 @@ using static DamageProbe.Prediction;
 
 namespace DamageProbe {
  public sealed class Hit {
-    public int moves,turn,hp=0,lifeLoss=0;
+    public int moves,turn,endMove,hp=0,lifeLoss=0,tiPoGain;
+    public readonly List<int> runeTurns=new List<int>();
+    public readonly List<int> originalSlots=new List<int>();
+    public readonly List<int> physique=new List<int>();
     public bool lethal,random,won;
     public readonly List<int> dealt=new List<int>();
     public readonly List<int> played=new List<int>();
@@ -21,6 +24,7 @@ namespace DamageProbe {
     public int Damage(int horizon){return cumulative[Math.Min(moves,horizon)];}
     public static Hit Read(Obj r){
         var hit=new Hit();
+        hit.tiPoGain=(int)Json.GetNumber(r,"tiPoGain",0);
         hit.random=Json.GetBool(r,"random",false);
         var steps=Json.GetArray(r,"steps");
         if(steps==null)throw new Exception("缺少逐动记录");
@@ -37,7 +41,11 @@ namespace DamageProbe {
                     lastTurn=turn;hit.moves++;
                     hit.cumulative[hit.moves]=hit.cumulative[hit.moves-1];
                 }
+                var runes=Json.GetArray(s,"runes");
+                if(runes!=null)foreach(var rune in runes)hit.runeTurns.Add(Convert.ToInt32(rune)*100+hit.moves);
                 if(id!=-1){
+                    hit.originalSlots.Add((int)Json.GetNumber(s,"slot",-1));
+                    hit.physique.Add((int)Json.GetNumber(s,"tiPo",0));
                     hit.dealt.Add((int)Json.GetNumber(s,"damage",0));hit.played.Add(id);hit.playedAt.Add(hit.moves);
                     hit.cumulative[hit.moves]+=(int)Json.GetNumber(s,"damage",0);
                 }
@@ -50,6 +58,19 @@ namespace DamageProbe {
             down=hit.hp<=0;
             if(!down)ours=false;
         }
+        // Full-battle action turns for both sides. Re-actions on one turn and
+        // empty turns are counted once per actor; this pass is not cut at 10.
+        var leftTurns=new HashSet<int>();
+        var rightTurns=new HashSet<int>();
+        for(int i=0;i<steps.Count;i++){
+            var s=(Obj)steps[i];
+            int turn=(int)Json.GetNumber(s,"turn",0);
+            if(turn<=0)continue;
+            string actor=Json.GetString(s,"actor","");
+            if(actor=="L")leftTurns.Add(turn);
+            else if(actor=="R")rightTurns.Add(turn);
+        }
+        hit.endMove=Math.Max(leftTurns.Count,rightTurns.Count);
         hit.won=Json.GetString(r,"winner","")=="L";
         hit.lethal=ours && hit.won;
         // life.loss describes the loser's 命元 loss; on our win it is 0 for us.
@@ -87,6 +108,7 @@ namespace DamageProbe {
     public int trainingRank=int.MaxValue;
     public bool valid=true;
     public int mode;
+    public int Gain()=>BattleMode.First(mode)?first.tiPoGain:BattleMode.Last(mode)?last.tiPoGain:Math.Min(first.tiPoGain,last.tiPoGain);
     public int Deadline(){return BattleMode.First(mode)?first.moves:BattleMode.Last(mode)?last.moves:Math.Max(first.moves,last.moves);}
     public bool Both(int h){return valid && (BattleMode.Last(mode) || first.lethal) && (BattleMode.First(mode) || last.lethal) && Deadline()<=h;}
     public int Floor(int h){return BattleMode.First(mode)?first.Damage(h):BattleMode.Last(mode)?last.Damage(h):Math.Min(first.Damage(h),last.Damage(h));}
@@ -100,6 +122,15 @@ namespace DamageProbe {
         if(damage!=old)return damage>old;
         if(Floor(h)!=other.Floor(h))return Floor(h)>other.Floor(h);
         return Deadline()<other.Deadline();
+    }
+    public int Holes(){int n=0;foreach(object x in cards)if(Convert.ToInt32(x)==0)n++;return n;}
+    public int Effective(int horizon,int initial,int cap){
+        int Delta(Hit hit){
+            int value=initial;
+            for(int i=0;i<hit.playedAt.Count&&hit.playedAt[i]<=horizon;i++)value=hit.physique[i];
+            return Math.Max(0,Math.Min(cap,value)-initial);
+        }
+        return BattleMode.First(mode)?Delta(first):BattleMode.Last(mode)?Delta(last):Math.Min(Delta(first),Delta(last));
     }
     public bool EligibleAt(int h,bool mustKill){
         return valid && pills!=null && pills.valid && (!mustKill || Both(h));
@@ -185,6 +216,13 @@ namespace DamageProbe {
     // Only infer a first-use slot on the first forward pass. Stop at an unidentifiable play.
     static int[] Positions(Hit hit,Items cards){
         var pos=new int[cards.Count];
+        if(hit.originalSlots.Count>0 && hit.originalSlots[0]>=0){
+            for(int i=0;i<hit.originalSlots.Count;i++){
+                int slot=hit.originalSlots[i]-1;
+                if(slot>=0 && slot<pos.Length && pos[slot]==0)pos[slot]=i+1;
+            }
+            return pos;
+        }
         int next=0;
         for(int j=0;j<hit.played.Count && next<cards.Count;j++){
             int id=hit.played[j];
@@ -214,6 +252,7 @@ namespace DamageProbe {
         foreach(var kv in targets){
             int id=kv.Key,turn=kv.Value,slot=-1,score=-1;
             string key=N(id);
+            if(locked!=null && turn>0 && (!x.runeTurns.Contains(id*100+turn) || !y.runeTurns.Contains(id*100+turn)))return false;
             for(int i=grid.Low(id)-1;i<grid.High(id);i++){
                 if(locked!=null && (!locked.ContainsKey(key) || Convert.ToInt32(locked[key])!=i))continue;
                 int l=a[i]-1,r=b[i]-1;
@@ -281,11 +320,14 @@ namespace DamageProbe {
         if(moves!=null){
             if(rules==null || moves.Length!=rules.Length || moves.Length!=board.Count+hand.Count)throw new Exception("牌池已变化，请重新选牌");
             int[] merged=new int[rules.Length];
+            int directCount=0;
             for(int i=0;i<moves.Length;i++){
                 merged[i]=rules[i];
                 int move=moves[i];
                 if(move==0)continue;
-                if(move<1 || move>8 || moveCount>=board.Count)throw new Exception("指定动数须在1至8之间，指定牌数不能超过开放格数");
+                if(move<1 || move>8)throw new Exception("指定动数须在1至8之间");
+                directCount++;
+                if(directCount>8)throw new Exception("指定动数最多8项");
                 int id=Convert.ToInt32(i<board.Count?board[i]:hand[i-board.Count]);
                 if(id<=0)throw new Exception("空位不能指定动数");
                 moveCards[moveCount]=id;moveNumbers[moveCount++]=move;timed=true;
@@ -317,7 +359,7 @@ namespace DamageProbe {
         }
         liveTypes=types;
     }
-    static bool Limited(int id){
+    internal static bool Limited(int id){
         bool limited;
         if(liveTypes!=null && liveTypes.TryGetValue(id,out limited))return limited;
         int lo=0,hi=restricted.Length-1;
@@ -333,12 +375,19 @@ namespace DamageProbe {
         int pinned=0;
         if(rules!=null){
             if(rules.Length!=board.Count+hand.Count)throw new Exception("牌池已变化，请重新选牌");
+            int wanted=0;
             for(int i=0;i<rules.Length;i++){
                 int pos=rules[i];
                 if(pos==0)continue;
                 int id=Convert.ToInt32(i<board.Count?board[i]:hand[i-board.Count]);
                 if(id<=0)throw new Exception("空位不能设为必带或固定");
-                if(pos==-1){required.Add(id);continue;}
+                if(pos==-1 || pos>100){
+                    if(++wanted>3)throw new Exception("必带牌最多3张");
+                    // 101..108 encode a fixed card also marked as mandatory.
+                    if(!required.Contains(id))required.Add(id);
+                    if(pos==-1)continue;
+                    pos-=100;
+                }
                 if(pos<1 || pos>board.Count)throw new Exception("目标格尚未开放");
                 if(fixedSlots[pos-1]!=0)throw new Exception("第"+N(pos)+"格已被占用");
                 fixedSlots[pos-1]=id;pinned++;
@@ -349,10 +398,12 @@ namespace DamageProbe {
             timed=true;
         }
         constrained=pinned+required.Count>0;
-        if(pinned+required.Count>board.Count)throw new Exception("必带和固定牌超过开放格数");
+        var missingRequired=new List<int>();
+        foreach(int id in required)if(Array.IndexOf(fixedSlots,id)<0)missingRequired.Add(id);
+        if(pinned+missingRequired.Count>board.Count)throw new Exception("必带和固定牌超过开放格数");
         int used=0;
         for(int i=0;i<board.Count;i++)if(Limited(fixedSlots[i]))used++;
-        for(int i=0;i<required.Count;i++)if(Limited(required[i]))used++;
+        foreach(int id in missingRequired)if(Limited(id))used++;
         if(used>limit)throw new Exception("消耗与持续牌合计最多"+N(limit)+"张，请调整必带或固定牌");
     }
     static bool Take(Items src,int id){
@@ -366,9 +417,13 @@ namespace DamageProbe {
         var available=new Items(source);
         for(int i=0;i<board.Count;i++)if(fixedSlots[i]!=0){
             if(Convert.ToInt32(source[i])!=fixedSlots[i])fits=false;
-            Take(available,fixedSlots[i]);
+            if(!Take(available,fixedSlots[i]))fits=false;
         }
-        for(int i=0;i<required.Count;i++)if(!Take(available,required[i]))fits=false;
+        for(int i=0;i<required.Count;i++){
+            // 固定位上的同名牌已经满足存在性，不重复占用副本。
+            if(Array.IndexOf(fixedSlots,required[i])>=0)continue;
+            if(!Take(available,required[i]))fits=false;
+        }
         if(fits)return source;
         var free=new Items(source);
         var result=new Items();
@@ -379,7 +434,8 @@ namespace DamageProbe {
             Take(free,id);spaces--;
             if(Limited(id))quota--;
         }
-        var need=new List<int>(required);
+        var need=new List<int>();
+        foreach(int id in required)if(Array.IndexOf(fixedSlots,id)<0)need.Add(id);
         spaces-=need.Count;
         for(int i=0;i<need.Count;i++)if(Limited(need[i]))quota--;
         var order=new List<int>();
@@ -416,6 +472,17 @@ namespace DamageProbe {
         data["threads"]=4;data["earlyKill"]=true;data["topN"]=timed?60:30;
         data["maxConsumeSustain"]=limit;data["scoreTiPo"]=train && batch==2;
         data["allowRefine"]=true;
+        // Native constraint request (YxBattleSim 1.0.x). Older shipped natives
+        // ignore these fields; the post-solve checks below remain the fallback.
+        var requiredCards=new Items();
+        foreach(int id in required)requiredCards.Add(new Obj{{"cardId",id}});
+        var fixedPositions=new Obj();
+        for(int i=0;i<board.Count;i++)if(fixedSlots[i]!=0)fixedPositions[N(i)]=fixedSlots[i];
+        var requiredActions=new Items();
+        for(int i=0;i<moveCount;i++)requiredActions.Add(new Obj{{"n",moveNumbers[i]},{"cardId",moveCards[i]}});
+        data["requiredCards"]=requiredCards;
+        data["fixedSlots"]=fixedPositions;
+        data["requiredActions"]=requiredActions;
         return Json.Serialize(data);
     }
     static string CandidateKey(Items cards){return string.Join(",",cards);}
@@ -470,9 +537,42 @@ namespace DamageProbe {
         }
         batch++;
     }
+    // Never patch the displayed deck. Additional layouts enter the regular two-pass verifier.
+    public void FillVariants(int max){
+        int count=candidates.Count;
+        for(int i=0;i<count&&candidates.Count<count+max;i++){
+  var src=candidates[i];bool hasEmpty=false;
+  for(int z=0;z<src.Count;z++)if(Convert.ToInt32(src[z])==0){hasEmpty=true;break;}
+  if(!hasEmpty)continue;
+            var left=Remaining(src);if(left==null||left.Count==0)continue;
+            int slots=limit;foreach(var x in src)if(Limited(Convert.ToInt32(x)))slots--;
+            for(int k=0;k<Math.Min(3,left.Count)&&candidates.Count<count+max;k++){
+                int quota=slots;var row=new Items(src);int cursor=0;
+                for(int j=0;j<row.Count;j++){
+                    if(Convert.ToInt32(row[j])!=0||fixedSlots[j]!=0)continue;
+                    while(cursor<left.Count){
+                        int id=Convert.ToInt32(left[(k+cursor++)%left.Count]);
+                        if(id<=0||Limited(id)&&quota<=0)continue;
+                        if(Limited(id))quota--;
+                        row[j]=id;break;
+                    }
+                }
+                AddCandidate(row);
+            }
+        }
+    }
+    public void CopyBatch(Race source,int start,int count){
+        candidates.Clear();
+        for(int i=start;i<start+count;i++){
+            var row=source.candidates[i];
+            source.candidateHands.TryGetValue(CandidateKey(row),out var handAfter);
+            AddCandidate(row,handAfter);
+        }
+    }
     public bool Reuse(Items cards){
         if(cards==null || cards.Count!=board.Count || Remaining(cards)==null)return false;
         cards=Arrange(cards);
+        if(cards==null)return false;
         int count=0;
         foreach(var card in cards)if(Limited(Convert.ToInt32(card)))count++;
         if(count>limit || Remaining(cards)==null)return false;
@@ -512,13 +612,21 @@ namespace DamageProbe {
             }
         }
     }
-    bool Matches(Hit h){
-        if(BattleMode.Song(mode) && h.CountAt(1,5000015)+h.CountAt(1,5010015)+h.CountAt(1,5020015)==0)return false;
-        for(int i=0;i<moveCount;i++){
-            int copies=1;
-            for(int j=0;j<i;j++)if(moveNumbers[j]==moveNumbers[i] && moveCards[j]==moveCards[i])copies++;
-            if(h.CountAt(moveNumbers[i],moveCards[i])<copies)return false;
+    public bool RequiredPlayed(Hit h,int horizon=10){
+        foreach(int id in required){
+            int i=h.played.IndexOf(id);
+            if(i<0 || h.playedAt[i]>horizon)return false;
         }
+        return true;
+    }
+    public bool RequiredPlayed(Plan p,int horizon=10){
+        return (BattleMode.Last(mode)||RequiredPlayed(p.first,horizon))&&(BattleMode.First(mode)||RequiredPlayed(p.last,horizon));
+    }
+    bool Matches(Hit h){
+        if(!RequiredPlayed(h))return false;
+        if(BattleMode.Song(mode) && h.CountAt(1,5000015)+h.CountAt(1,5010015)+h.CountAt(1,5020015)==0)return false;
+        for(int i=0;i<moveCount;i++)
+            if(h.CountAt(moveNumbers[i],moveCards[i])==0)return false;
         return true;
     }
     bool MatchesPlan(Plan p){

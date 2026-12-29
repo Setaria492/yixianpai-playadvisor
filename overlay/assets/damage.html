@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;cursor:default}
 .turn{display:flex;align-items:baseline;gap:3px;font:12px/1 var(--brush);letter-spacing:1.5px;color:#B8B09B;white-space:nowrap}
 .turn b{font:600 27px/1 var(--digits);color:var(--gold);letter-spacing:0}
 .msep{display:block;width:1px;height:22px;background:linear-gradient(180deg,rgba(180,154,101,.06),#B49A65,rgba(180,154,101,.06));opacity:.75}
-.ident{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.ident{overflow:hidden;flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
 .who{font:20px/1.2 DamageHero,var(--brush);letter-spacing:1px;color:var(--gold);text-shadow:0 1px 0 #000}
 .realm{font:12px/1 var(--brush);letter-spacing:2px;color:#B8B09B}
 .seal{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #D28A6F;border-radius:2px;color:#F6E5C0;background:linear-gradient(145deg,#B8483D 0%,#7D2621 100%);box-shadow:inset 0 0 0 1px #5E1B17,inset 0 0 0 2px #B95D4C,0 3px 8px #0007,0 0 18px rgba(155,53,49,.25);font:33px/1 var(--title);transform:rotate(-2.5deg);text-shadow:0 1px 0 #4e1815}
@@ -134,8 +134,8 @@ h1{margin:0;font:700 29px/1.05 var(--title);letter-spacing:4px;color:var(--gold)
 .plan.blue .plabel{color:#B9D0E0}
 .plan.blue .pdmg{font-size:33px}
 .plans.four{gap:5px;margin:0 10px}
-.plans.four .plan{padding:8px 7px 7px}
-.plans.four .plabel{font-size:11px}
+.plans.four .plan{min-height:108px;padding:8px 7px 7px}
+.plans.four .plabel{font-size:12px}
 .plans.four .pturn{font-size:11px}
 .plans.four .pdmg{font-size:30px}
 .plans.four .pdmg small{font-size:10px}
@@ -319,7 +319,7 @@ body.left .quick button:after{content:"›";font:16px/10px Arial;margin-left:4px
 .face.token .tl i{position:static;top:auto;left:auto;font-style:normal}
 .face.token.blank .tn{color:var(--muted);letter-spacing:2px}
 .face.token.blank .ti{opacity:.55}
-.tactic-note{margin:6px 12px 0;text-align:center;color:var(--gold);font:13px/1.35 var(--song);letter-spacing:.3px}
+.tactic-note{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:7px 16px 0;text-align:left;color:var(--gold);font:13px/1.35 var(--song);letter-spacing:.3px}
 .runeadvice:empty{display:none}
 .note{margin:9px 0;color:#9CA592;font:12px/1.8 var(--hint)}
 #planBody>.note{margin:12px 16px}
@@ -436,6 +436,22 @@ body.left #sheet{left:100%;right:auto;box-shadow:14px 0 40px #0005;animation-nam
 @media(max-width:900px){body:not(.native).open #shell{width:51.2vw;right:0;left:auto}body:not(.native) #sheet{width:calc(95.2% + 2px)}}
 @media(max-width:735px){body.open #shell,body.native.open #shell,body:not(.native).open #shell{width:min(460px,100vw);left:auto;right:0}#sheet,body.native #sheet,body:not(.native) #sheet{width:100%;right:0}body.left #sheet{left:0;right:auto}}
 
+.forecast,.trainGain{white-space:nowrap;font:12px/1.5 var(--hint);font-variant-numeric:tabular-nums;color:#e4cf9f}
+.trainGain{color:#c0ccb2}
+.plans.four .forecast,.plans.four .trainGain{font-size:11px;letter-spacing:0}
+.plans.four .pdmg{font-size:29px;gap:3px;margin-top:4px}
+.plans.four .pdmg small{letter-spacing:0}
+.plans .pturn{display:flex;align-items:baseline;justify-content:space-between;gap:3px;margin-top:3px;white-space:nowrap;letter-spacing:0}
+.plans .pturn .trainGain{margin-left:auto;text-align:right;flex:0 0 auto;line-height:1.2;color:#bad6bd}
+.forecast{display:flex;align-items:baseline;gap:4px}
+.forecast .winrate{font:700 18px/1 var(--num);color:var(--gold);letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.plans.four .forecast{font-size:10.5px;line-height:1.1;margin-top:2px}
+.plans.four .forecast .winrate{font-size:18px}
+.plans.four .plan{padding-inline:5px}
+.plans.four .pturn.withGain,.plans.four .pturn.withGain .trainGain{font-size:10.5px;letter-spacing:0}
+.plans.four .pturn.longGain,.plans.four .pturn.longGain .trainGain{font-size:10px;letter-spacing:-.35px}
+.plans .ptop .ptag{font:9px/1 var(--hint);color:#bebba5;letter-spacing:0;white-space:nowrap}
+.tactic-note>span{display:block;position:relative;padding-left:15px;max-width:100%;overflow-wrap:anywhere}.tactic-note>span:before{content:"";position:absolute;left:2px;top:.48em;width:5px;height:5px;border:1px solid #b49a65;box-sizing:border-box;transform:rotate(45deg)}
 </style>
 <body>
 <button id="tab" hidden>斩 杀</button>
@@ -473,7 +489,7 @@ body.left #sheet{left:100%;right:auto;box-shadow:14px 0 40px #0005;animation-nam
       <button type="button" class="psOpt on" role="tab" aria-selected="true" data-kind="game">博弈模式</button>
       <button type="button" class="psOpt" role="tab" aria-selected="false" data-kind="sandbag">沙包模式</button>
     </div>
-    <label class="trainLabel"><input id="train" type="checkbox">锻体优先</label>
+    <label class="trainLabel"><input id="train" type="checkbox">体魄优先</label>
     <small id="planStatus"><span id="planProgress" role="progressbar" aria-label="搜索进度" aria-valuemin="0" aria-valuemax="100"><i id="planProgressFill"></i></span></small>
   </div>
   <div id="planBody"></div>
@@ -485,6 +501,8 @@ body.left #sheet{left:100%;right:auto;box-shadow:14px 0 40px #0005;animation-nam
 <script>
 
 const $=id=>document.getElementById(id),native=window.chrome?.webview,post=x=>native?.postMessage(x)
+/* Local build: keep the archived hand row visible. Uploaded build sets this to false. */
+const SHOW_HAND_HISTORY=false
 let left=false,pin=true,placing=false,foldTimer,toastTimer
 function docking(){
  document.body.classList.toggle('left',left)
@@ -528,7 +546,7 @@ let resultBank={}
 let chosen=Array(24).fill(0)
 let scoreTiPo=false
 let values={me:{},foe:{}}
-let must=Array(8).fill(null),fixed=Array(8).fill(null),moves=Array.from({length:8},()=>[]),runeTurns={},mustPage=0
+let must=Array(3).fill(null),fixed=Array(8).fill(null),moves=Array.from({length:8},()=>[]),runeTurns={}
 let pendingQuery=null
 let battleKind='game'
 
@@ -623,24 +641,48 @@ function choiceGroups(make){
  return out
 }
 function countIn(arr,key){let n=0;for(const x of arr)if(x===key)n++;return n}
-function resetConstraints(){must=Array(8).fill(null);fixed=Array(8).fill(null);moves=Array.from({length:8},()=>[]);runeTurns={};mustPage=0}
+function resetConstraints(){must=Array(3).fill(null);fixed=Array(8).fill(null);moves=Array.from({length:8},()=>[]);runeTurns={}}
 function clearResult(){clearView();resultBank={}}
 
-// Keep every still-valid condition; only remove conditions the new hand can
-// no longer satisfy (refined / upgraded / removed cards).  This runs on a
-// new round too; only a new game session/first snapshot resets everything.
+// Reserve exact levels before upgrading any constraint. Different rule types
+// may share a card, but two slots or two actions require separate copies.
+function inheritCards(keys,limit,unique=false){
+ const left={...keyQty}
+ const levels=Object.keys(left).sort((a,b)=>Number(a.split(sep)[1])-Number(b.split(sep)[1]))
+ let removed=0,upgraded=0
+ function take(k){left[k]=unique?0:left[k]-1}
+ const pending=[]
+ for(let i=0;i<keys.length;i++){
+   const k=keys[i]
+   if(k==null)continue
+   if(i>=limit){keys[i]=null;removed++;continue}
+   if(left[k]>0)take(k)
+   else pending.push(i)
+ }
+ for(const i of pending){
+   const [name,level]=keys[i].split(sep)
+   const next=levels.find(k=>{
+     const [n,l]=k.split(sep)
+     return left[k]>0&&n===name&&Number(l)>Number(level)
+   })
+   keys[i]=next||null
+   if(next){take(next);upgraded++}else removed++
+ }
+ return {removed,upgraded}
+}
 function pruneConstraints(){
- const counts=keyQty;let removed=0
- const seen={}
- for(let i=0;i<8;i++){const k=must[i];if(k==null)continue;seen[k]=(seen[k]||0)+1;if(!counts[k]||seen[k]>counts[k]){must[i]=null;removed++}}
- const af={},open=openSlots()
- for(let i=0;i<8;i++){const k=fixed[i];if(k==null)continue;if(i>=open){fixed[i]=null;removed++;continue}af[k]=(af[k]||0)+1;if(!counts[k]||af[k]>counts[k]){fixed[i]=null;removed++}}
- const am={}
- for(let m=0;m<8;m++){const keep=[];for(const k of moves[m]){am[k]=(am[k]||0)+1;if(counts[k]&&am[k]<=counts[k])keep.push(k);else removed++}moves[m]=keep}
+ const actions=moves.map(row=>row[0]??null)
+ const changes=[inheritCards(must,must.length,true),inheritCards(fixed,openSlots()),inheritCards(actions,actions.length)]
+ moves=actions.map(k=>k==null?[]:[k])
+ let removed=changes.reduce((s,c)=>s+c.removed,0)
+ const upgraded=changes.reduce((s,c)=>s+c.upgraded,0)
  const owned=new Set((me.xianMoStrategies||[]).map(Number))
  for(const k of Object.keys(runeTurns)){if(!owned.has(Number(k))){delete runeTurns[k];removed++}}
- if(removed>0)toast('已自动解除 '+removed+' 项失效条件，其余选牌条件已保留')
- return removed
+ const notices=[]
+ if(upgraded)notices.push(upgraded+' 项约束已跟随升级')
+ if(removed)notices.push('已解除 '+removed+' 项失效或重复约束')
+ if(notices.length)toast(notices.join('，'))
+ return removed+upgraded
 }
 
 function ingestState(s){
@@ -677,13 +719,13 @@ function ingestState(s){
    }
  }
  values=nv
- let removed=0
- if(resetAll)resetConstraints();else removed=pruneConstraints()
+ let changed=0
+ if(resetAll)resetConstraints();else changed=pruneConstraints()
  if(identityKey!==(s.identity||'')){identityKey=s.identity||'';offset=5}
  chosen=Array(24).fill(0)
  if(roundChanged){
    if(!$('sheet').hidden)closeSheet()
-   if(!resetAll && removed===0)toast('新一轮：仍有效的选牌条件已保留')
+   if(!resetAll && changed===0)toast('新一轮：仍有效的选牌条件已保留')
  }
  if(!first && (sessionChanged||newRound<roundNumber))toast('新对局：已重置选牌条件')
  if(s.version)$('verPill').textContent=s.version
@@ -701,7 +743,7 @@ function buildRulesMoves(){
  const L=pool.length,rules=new Array(L).fill(0),mv=new Array(L).fill(0)
  let used=new Array(L).fill(false)
  for(let s=0;s<8;s++){const k=fixed[s];if(k==null)continue;const i=findFree(k,used);if(i<0)continue;used[i]=true;rules[i]=s+1}
- for(let s=0;s<8;s++){const k=must[s];if(k==null)continue;const i=findFree(k,used);if(i<0)continue;used[i]=true;rules[i]=-1}
+ for(let s=0;s<must.length;s++){const k=must[s];if(k==null)continue;const pinned=rules.findIndex((v,j)=>v>0&&v<=8&&identityOf(pool[j])===k);if(pinned>=0){rules[pinned]+=100;continue}const i=findFree(k,used);if(i<0)continue;used[i]=true;rules[i]=-1}
  used=new Array(L).fill(false)
  for(let m=0;m<8;m++)for(const k of moves[m]){const i=findFree(k,used);if(i<0)continue;used[i]=true;mv[i]=m+1}
  return {rules,moves:mv}
@@ -750,7 +792,7 @@ function warmBoards(){
  for(let i=0;i<12;i++)if(i!==mode)
    rows.push(...(priorBoards.get(i+'/'+Number(scoreTiPo))||[]).slice(0,3))
  for(const row of rows){
-   if(row.length!==openSlots())continue
+   if(row.length>openSlots())continue
    const free=pool.filter(Boolean),cards=row.slice(),missing=[]
    for(let i=0;i<row.length;i++){
      const j=free.indexOf(row[i])
@@ -762,6 +804,7 @@ function warmBoards(){
      if(j<0){cards.length=0;break}
      cards[i]=free.splice(j,1)[0]
    }
+   if(cards.length)while(cards.length<openSlots())cards.push(free.shift()||0)
    if(cards.length&&!out.some(a=>a.join()===cards.join()))out.push(cards)
  }
  return out
@@ -831,64 +874,19 @@ function draw(){
  $('effects').textContent='百家仙命'
  renderPlans()
 }
-function limitedCard(id){
- const t=cardText(id)||''
- return /(^|\n)\s*消耗\s*($|\n)/.test(t)||/(^|\n)\s*持续\s*[：:]/.test(t)
-}
-function fillerPriority(id){
- const t=cardText(id)||''
- const physique=/体魄\s*\+/.test(t)
- let score=0
- if(physique)score+=180
- if(/\d+\s*攻/.test(t))score+=400
- if(/生命\s*\+|恢复/.test(t))score+=250
- if(/持续\s*[：:]/.test(t))score+=100
- if(/防\s*\+|护体/.test(t))score+=80
- if(/消耗\s*($|\n)/.test(t))score-=50
- if(/困缚|内伤|外伤/.test(t))score-=20
- if(scoreTiPo&&physique)score+=1000
- return score
-}
-function completePlanSlots(p){
- if(!p||!Array.isArray(p.cards)||!p.first||!p.last)return p
- const cards=p.cards.map(Number)
- if(!cards.includes(0))return p
- const used=cards.map(()=>false)
- for(const hit of [p.first,p.last]){
-   let cursor=0
-   for(const turn of (hit.turns||[]))for(const raw of (turn.cards||[])){
-     const id=Number(raw)
-     while(cursor<cards.length&&cards[cursor]!==id)cursor++
-     if(cursor>=cards.length)return p
-     used[cursor]=true;cursor++
-   }
- }
- let last=-1;for(let i=0;i<used.length;i++)if(used[i])last=i
- if(last<0)return p
- const holes=[];for(let i=last+1;i<cards.length;i++)if(cards[i]===0)holes.push(i)
- if(!holes.length)return p
- const avail=pool.slice()
- for(const id of cards)if(id){const at=avail.indexOf(id);if(at>=0)avail.splice(at,1)}
- avail.sort((a,b)=>fillerPriority(b)-fillerPriority(a)||cardLevel(b)-cardLevel(a))
- const cap=(me&&me.xianMoStrategies||[]).includes(2015)?3:2
- let limited=cards.filter(limitedCard).length
- let q=0
- for(const i of holes){
-   if(fixed[i]!=null)continue
-   while(q<avail.length&&!avail[q])q++
-   if(q>=avail.length)break
-   const id=Number(avail[q]),usesLimit=limitedCard(id)
-   if(usesLimit&&limited>=cap){q++;continue}
-   cards[i]=id
-   if(usesLimit)limited++
-   q++
- }
- p.cards=cards
- return p
-}
 function currentPlans(){
- const ids=battleKind==='sandbag'?[0,1,2]:[0,1,2,3]
- return result?ids.map(i=>{const p=(result.plans||[]).find(p=>p.i===i)||null;return p?completePlanSlots(p):null}):ids.map(()=>null)
+ const ids=battleKind==='sandbag'?[0,1,2]:[0,1,2,3,4]
+ const seen=new Set()
+ return ids.map(i=>{
+   const p=result?.plans?.find(p=>p.i===i)
+   if(!p)return null
+   if(battleKind!=='sandbag'){
+     const key=JSON.stringify([p.cards,p.runeSlots])
+     if(seen.has(key)||seen.size>=4)return null
+     seen.add(key)
+   }
+   return p
+ })
 }
 function chosenPlan(){const a=currentPlans();return a[chosen[choiceSlot()]]||a.find(Boolean)||null}
 function updatePlaceButton(){
@@ -907,7 +905,7 @@ function placeCurrent(){
  const p=chosenPlan();if(!p||!p.cards||!p.cards.length)return
  if(p.synthesized){toast('该方案含合成，请先在游戏内合成');return}
  placing=true;updatePlaceButton()
- post({op:'place',revision,cards:p.cards})
+ post({op:'place',revision,cards:p.cards,i:p.i})
  toast('正在按当前方案摆牌…')
 }
 function pickedHit(p,useWorst){
@@ -925,9 +923,9 @@ function renderHistory(){
  const el=$('history')
  if(!el)return
  const current=chosenPlan(),w=current?.history,html=[]
- if(current?.history){
+ if(current?.i===2&&current?.history){
    const h=current.history
-   html.push('<div class="hrow">对手牌组<span>第'+Number(h.round)+'轮参考</span><b>'+esc(h.outcome)+'</b></div>')
+   html.push('<div class="hrow">对手牌组<span>第'+Number(h.round)+'轮参考</span><b>'+esc(current.tacticTags?.find(t=>/先手|后手/.test(t))||'')+'</b></div>')
  }else if(result?.origin){
    html.push('<div class="hrow">对手牌组<span>第'+Number(result.origin)+'轮参考</span><b>'+(result.partial?'待复核':'未复核')+'</b></div>')
  }else if(result)html.push('<div class="hrow">对手牌组<span>无对应记录</span><b>模拟</b></div>')
@@ -962,7 +960,7 @@ function historyMarks(b){
 function showOpponentHistory(){
  const boards=((state?.historyBoards&&state.historyBoards.length?state.historyBoards:state?.foeBoards)||[]).slice().sort((a,b)=>Number(b.round)-Number(a.round))
  const ref=Number(result?.origin||0)
-  const lead='<p class="dnote">本局已记录的全部对手公开牌组，最近在前。'+(ref?'本轮搜索参考：第'+ref+'轮。':'')+'</p>'
+ const lead='<p class="dnote">对手公开牌组，最近在前。'+(SHOW_HAND_HISTORY?'推测牌已合并可能的升级，并扣除本轮出牌，张数仅供参考。':'')+(ref?'本轮搜索参考：第'+ref+'轮。':'')+'</p>'
  const nameClass=id=>{
    if(!id)return ''
    const realm=Math.max(1,Math.min(6,Number(cinfo(id)?.realm)||1))
@@ -980,8 +978,21 @@ function showOpponentHistory(){
      const cls=nameClass(id)
      return '<span class="hstep"><span class="hname'+cls+'">'+name+'</span>'+(i<cards.length-1?'<span class="harrow">→</span>':'')+'</span>'
    }).join('')
-    const markText=historyMarks(b),marks=markText?'（'+esc(markText)+'）':''
-    return '<div class="histdeck"><div class="histhead">第'+Number(b.round)+'轮'+marks+(Number(b.round)===ref?' · 本轮参考':'')+'</div><div class="hcards"><span class="histlabel">出牌区</span>'+text+'</div></div>'
+   const handCards=(b.handCards||[]).map(Number).filter(id=>id>0)
+   const exact=b.source==='exact', proxy=b.source==='proxy'
+   if(proxy)for(const card of cards){
+     const ix=handCards.indexOf(card)
+     if(ix>=0)handCards.splice(ix,1)
+   }
+   const handLabel=exact?'手牌·实战':'手牌·推测'
+   const handText=handCards.map((id,i)=>{
+     const name=esc(cardLabel(id))
+     const cls=nameClass(id)
+     return '<span class="hstep"><span class="hname'+cls+'">'+name+'</span>'+(i<handCards.length-1?'<span class="harrow">、</span>':'')+'</span>'
+   }).join('')
+   const markText=historyMarks(b),marks=markText?'（'+esc(markText)+'）':''
+   const handRow=SHOW_HAND_HISTORY&&(exact||proxy)&&handCards.length?'<div class="hcards histhand"><span class="histlabel">'+handLabel+'</span>'+handText+'</div>':''
+   return '<div class="histdeck"><div class="histhead">第'+Number(b.round)+'轮'+marks+(Number(b.round)===ref?' · 本轮参考':'')+'</div><div class="hcards"><span class="histlabel">出牌区</span>'+text+'</div>'+handRow+'</div>'
  }).join('')
  show('对手历史',html)
 }
@@ -1024,30 +1035,43 @@ function renderPlanBody(){
  $('plans').classList.toggle('four',variants.filter(Boolean).length>=4)
  const ci=choiceSlot()
  if(!variants[chosen[ci]])chosen[ci]=Math.max(0,variants.findIndex(Boolean))
- const schemes=['green','copper','blue','fast']
+ const schemes=['green','copper','blue','fast','fast']
  fill('plans',variants.map((p,i)=>{
    const cls='plan '+schemes[i]+(chosen[ci]===i?' active':'')
    if(!p)return null
    const useW=worstUsable(p)
    const dmg=useW?Math.min(p.damage,p.worst.worstDamage):p.damage
    const tags=(p.cut?'短局':'')+(p.random||(useW&&(p.worst.first.random||p.worst.last.random))?'随机':'')
- const plabel=battleKind==='sandbag'?sandbagLabels[i]:(p.hFallback&&i===4?'10动最高':planLabels[i])
-   const turn=p.lethal===false?'未斩杀':esc(p.h)+' 动'
- return btn('<div class="ptop"><span class="plabel">'+plabel+'</span></div><div class="pturn">'+turn+(tags?' <em class="ptag">'+tags+'</em>':'')+'</div><b class="pdmg">'+esc(dmg)+'<small>总伤害</small></b>',()=>{chosen[ci]=i;renderPlans()},cls)
+    const plabel=battleKind==='sandbag'?sandbagLabels[i]:(p.hFallback&&i===4?'10动最高':planLabels[i])
+    const game=battleKind!=='sandbag'
+    const endMove=p.i===2?p.history?.originalEndMove:p.history?.expectedEndMove
+    const expected=Number(endMove)>0?'预计'+esc(endMove)+'动':'预计—动'
+    const sandbagTurn=p.lethal===false?'未斩杀':esc(p.h)+' 动'
+    const sandbagTurnTight=p.lethal===false?'未斩杀':esc(p.h)+'动'
+    const turn=game?(p.i===4?'沙包 '+sandbagTurn:expected):sandbagTurn
+   const rate=game?p.history?.weightedWin:null
+   const rateText=Number.isFinite(rate)?(rate>0.9995&&rate<1?'>99.9':rate>0&&rate<0.0005?'&lt;0.1':String(+(rate*100).toFixed(1)))+'%':'—'
+    const forecast=game?'<div class="forecast" title="按当前先后手模式和对手摆法权重计算。双向要求两种顺序均胜。">预测胜率 <b class="winrate">'+rateText+'</b></div>':''
+   const gain=scoreTiPo&&p.tiPoGain!=null&&(!game||p.estimated91&&rate>0)?'<span class="trainGain" title="'+(game?'预测胜局平均体魄收益':'预计体魄收益')+'">体魄'+(p.tiPoGain>=0?'+':'')+esc(p.tiPoGain)+'</span>':''
+    const turnText=game?(p.i===4?'沙包'+sandbagTurnTight:expected):sandbagTurnTight
+    const longTurn=game?(p.i===4?(p.lethal===false||p.h>=10):(!(Number(endMove)>0)||Number(endMove)>=10)):(p.lethal===false||p.h>=10)
+    const rowClass=gain?' withGain'+(longTurn||String(p.tiPoGain).length>=4?' longGain':''):''
+   return btn('<div class="ptop"><span class="plabel">'+plabel+'</span>'+(tags?'<em class="ptag">'+tags+'</em>':'')+'</div><div class="pturn'+rowClass+'"><span>'+turnText+'</span>'+gain+'</div><b class="pdmg">'+esc(dmg)+'<small>总伤害</small></b>'+forecast,()=>{chosen[ci]=i;renderPlans()},cls)
  }).filter(Boolean))
  const p=chosenPlan()
  if(!p){body.innerHTML='<p class="note">本次没有符合条件的可验算方案。<br>当前为限时搜索，未找到不代表无解。</p>';return}
  const useW=worstUsable(p)
  const faces=$('faces')
  for(let i=0;i<p.cards.length;i++)faces.append(face(p.cards[i],i,false,true))
- if(p.i===1&&p.tacticTags?.length){
+ if(p.tacticTags?.length){
    const line=document.createElement('div')
    line.className='tactic-note'
-   line.textContent=p.tacticTags.join(' · ')
+   for(const tag of p.tacticTags){const s=document.createElement('span');s.textContent=tag;line.append(s)}
    $('faces').after(line)
  }
  const runes=$('runes'),chunks=[]
- if(scoreTiPo)chunks.push('<span>'+(p.hFallback?'未斩杀 · 按伤害推荐':p.trained?'锻体评分优先':result.training?'本档按伤害推荐':'体魄已满 · 按伤害推荐')+'</span>')
+ if(battleKind!=='sandbag'&&Number.isFinite(p.history?.weightedWin))chunks.push('<span>'+(order()===0?'双向均胜':order()===1?'我方先手':'我方后手')+' · 加权模拟 '+Number(p.history.checked)+' 组</span>')
+ if(scoreTiPo&&(battleKind==='sandbag'||p.estimated91&&p.history?.weightedWin>0))chunks.push('<span>'+(p.estimated91?'体魄按模拟胜局加权平均':p.lethal?'按斩杀前有效体魄计分':'未斩杀，按伤害推荐')+'</span>')
  for(const [k,slot] of Object.entries(p.runeSlots||{})){
    const id=Number(k),nm=(state.runeChoices||[]).find(x=>Number(x.id)===id)
    const dn=nm?nm.name:((state.effects&&state.effects.me&&state.effects.me.items.find(x=>x.id===id)||{}).name||('刻纹'+k))
@@ -1125,18 +1149,14 @@ function applyFix(id,slot){
 function toggleMustIdentity(key){
  const at=must.indexOf(key)
  if(at>=0){must[at]=null;commitPick();return}
- let used=0;for(const k of must)if(k===key)used++
- if(used>=keyQty[key]){toast('该牌没有多余副本可设为必带');return}
  const slot=must.indexOf(null)
- if(slot<0){toast('必带牌已满');return}
- must[slot]=key;mustPage=Math.floor(slot/3);commitPick()
+ if(slot<0){toast('必带牌已满（最多3张）');return}
+ must[slot]=key;commitPick()
 }
 
 function conditions(){
- show('出牌约束','<div class="dsec"><h3>必带牌 <small class="sbtn" id="more">换页 '+(mustPage+1)+'/3</small></h3><div class="req" id="req"></div></div><div class="duo" id="cols"></div><div class="dsec owned"><h3>全部持牌 <small id="heldCount"></small></h3><div class="chips" id="hand"></div></div><div class="dfoot"><button class="clear" id="clear">清空全部条件</button><span class="tip">换牌、炼化自动解除失效条件</span></div>')
- $('more').onclick=()=>{mustPage=(mustPage+1)%3;conditions()}
- fill('req',[0,1,2].map(k=>{
-   const s=mustPage*3+k,key=must[s]
+ show('出牌约束','<div class="dsec"><h3>必带牌 <small id="more">'+must.filter(Boolean).length+'/3 · 须实际打出</small></h3><div class="req" id="req"></div></div><div class="duo" id="cols"></div><div class="dsec owned"><h3>全部持牌 <small id="heldCount"></small></h3><div class="chips" id="hand"></div></div><div class="dfoot"><button class="clear" id="clear">清空全部条件</button><span class="tip">换牌、炼化自动解除失效条件</span></div>')
+ fill('req',must.map((key,s)=>{
    const b=btn(key?esc(keyTitle(key)):'不指定',()=>chooseMust(s),'slot'+(key?'':' empty'))
    b.title=key?keyTitle(key):'不指定'
    return b
@@ -1164,24 +1184,22 @@ function conditions(){
    const q=keyQty[key]
    hand.append(btn(esc(keyTitle(key)+(q>1?' ×'+q:'')),()=>cardMenu(key),'chip'))
  }
- $('clear').onclick=()=>{must=Array(8).fill(null);fixed=Array(8).fill(null);moves=Array.from({length:8},()=>[]);runeTurns={};mustPage=0;commitPick();conditions()}
+ $('clear').onclick=()=>{must=Array(3).fill(null);fixed=Array(8).fill(null);moves=Array.from({length:8},()=>[]);runeTurns={};commitPick();conditions()}
 }
 
 function chooseMust(slot){
- show('必带牌 '+(slot+1),'<p class="note">同名同级合并显示，× 表示持有数量；按门派/副职 → 境界分组。</p><div id="choices" class="cols"></div>',conditions,'返回')
+ show('必带牌 '+(slot+1),'<p class="note">最多3张，升级后约束自动跟随，斩杀前须实际打出选定等级的牌，斩杀牌本身也算，可与固定牌位重合；按门派/副职 → 境界分组。</p><div id="choices" class="cols"></div>',conditions,'返回')
  const none=btn('不指定',()=>{must[slot]=null;commitPick();conditions()},'item choice-none')
  const groups=choiceGroups(key=>{
-   const qty=keyQty[key],sel=must[slot]===key
-   let used=0;for(const k of must)if(k===key)used++
-   if(sel)used--
-   const b=btn(esc(keyTitle(key)+(qty>1?' ×'+qty:''))+(sel?'　✓':''),()=>{if(sel)must[slot]=null;else{if(used>=qty){toast('该牌没有多余副本');return}must[slot]=key}commitPick();conditions()},'item '+(sel?'set':''))
-   b.disabled=!sel&&used>=qty;return b
+   const sel=must[slot]===key,other=must.some((k,i)=>i!==slot&&k===key)
+   const b=btn(esc(keyTitle(key))+(sel?'　✓':''),()=>{if(sel)must[slot]=null;else if(other)return;else must[slot]=key;commitPick();conditions()},'item '+(sel?'set':''))
+   b.disabled=!sel&&other;return b
  })
  fill('choices',[none,...groups])
 }
 function chooseFixed(slot){
  if(slot>=openSlots()){toast('该牌位尚未开放');return}
- show('固定牌位 '+(slot+1),'<p class="note">固定牌和必带牌都需要这张牌，重复选择会占用副本；按门派/副职 → 境界分组。</p><div id="choices" class="cols"></div>',conditions,'返回')
+ show('固定牌位 '+(slot+1),'<p class="note">固定牌位每格一张；必带牌须实际打出，可与固定牌位重合；按门派/副职 → 境界分组。</p><div id="choices" class="cols"></div>',conditions,'返回')
  const none=btn('不指定',()=>{fixed[slot]=null;commitPick();conditions()},'item choice-none')
  const groups=choiceGroups(key=>{
    const qty=keyQty[key],sel=fixed[slot]===key
@@ -1192,17 +1210,19 @@ function chooseFixed(slot){
  fill('choices',[none,...groups])
 }
 function chooseMove(row){
- show('指定动数 · 第 '+(row+1)+' 动','<p class="note">再进同一动可追加选牌，点已选牌可取消；按门派/副职 → 境界分组。</p><div id="choices" class="cols"></div>',conditions,'返回')
+ show('指定动数 · 第 '+(row+1)+' 动','<p class="note">表示我方第 '+(row+1)+' 回合内须打出所选牌。同回合再动也算，空过占一回合。再点已选牌取消。</p><div id="choices" class="cols"></div>',conditions,'返回')
  const none=btn('不指定',()=>{moves[row]=[];commitPick();conditions()},'item choice-none')
  const groups=choiceGroups(key=>{
-   const qty=keyQty[key],sel=moves[row].includes(key)
-   let used=0;for(const r of moves)used+=countIn(r,key)
-   const b=btn(esc(keyTitle(key)+(qty>1?' ×'+qty:''))+(sel?'　✓':''),()=>{
-     if(sel){const at=moves[row].indexOf(key);moves[row].splice(at,1)}
-     else{if(used>=qty){toast('该牌没有多余副本');return}moves[row].push(key)}
-      commitPick();conditions()
+   const sel=moves[row][0]===key
+   const full=!sel&&moves.filter(r=>r[0]===key).length>=keyQty[key]
+   const b=btn(esc(keyTitle(key))+(sel?'　✓':''),()=>{
+     if(full)return
+     if(sel)moves[row]=[]
+     else moves[row]=[key]
+     commitPick();conditions()
    },'item '+(sel?'set':''))
-   b.disabled=!sel&&used>=qty;return b
+   b.disabled=full
+   return b
  })
  fill('choices',[none,...groups])
 }

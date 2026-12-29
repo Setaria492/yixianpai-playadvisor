@@ -376,7 +376,14 @@ class Window : Tool {
         SortKeys(inputs);
         return Json.Serialize(inputs);
     }
-    string CacheSignature(Obj cmd)=>InputKey(live,cmd);
+    string CacheSignature(Obj cmd){
+        cmd.Remove("previousBoard92");
+        if(BattleKind(cmd)=="game" && Json.GetBool(cmd,"search",false)){
+            var board=History92.Previous(data,live);
+            if(board!=null)cmd["previousBoard92"]=board;
+        }
+        return InputKey(live,cmd);
+    }
     static string BattleKind(Obj cmd){return Json.GetString(cmd,"battleKind","game")=="sandbag"?"sandbag":"game";}
     static int CacheSlot(int mode,string kind)=>(mode*2)+(kind=="sandbag"?1:0);
     void QueryCache(Obj cmd){
