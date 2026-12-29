@@ -436,17 +436,13 @@ body.left #sheet{left:100%;right:auto;box-shadow:14px 0 40px #0005;animation-nam
 @media(max-width:900px){body:not(.native).open #shell{width:51.2vw;right:0;left:auto}body:not(.native) #sheet{width:calc(95.2% + 2px)}}
 @media(max-width:735px){body.open #shell,body.native.open #shell,body:not(.native).open #shell{width:min(460px,100vw);left:auto;right:0}#sheet,body.native #sheet,body:not(.native) #sheet{width:100%;right:0}body.left #sheet{left:0;right:auto}}
 
-.forecast,.trainGain{white-space:nowrap;font:12px/1.5 var(--hint);font-variant-numeric:tabular-nums;color:#e4cf9f}
+.trainGain{white-space:nowrap;font:12px/1.5 var(--hint);font-variant-numeric:tabular-nums;color:#e4cf9f}
 .trainGain{color:#c0ccb2}
-.plans.four .forecast,.plans.four .trainGain{font-size:11px;letter-spacing:0}
+.plans.four .trainGain{font-size:11px;letter-spacing:0}
 .plans.four .pdmg{font-size:29px;gap:3px;margin-top:4px}
 .plans.four .pdmg small{letter-spacing:0}
 .plans .pturn{display:flex;align-items:baseline;justify-content:space-between;gap:3px;margin-top:3px;white-space:nowrap;letter-spacing:0}
 .plans .pturn .trainGain{margin-left:auto;text-align:right;flex:0 0 auto;line-height:1.2;color:#bad6bd}
-.forecast{display:flex;align-items:baseline;gap:4px}
-.forecast .winrate{font:700 18px/1 var(--num);color:var(--gold);letter-spacing:.2px;font-variant-numeric:tabular-nums}
-.plans.four .forecast{font-size:10.5px;line-height:1.1;margin-top:2px}
-.plans.four .forecast .winrate{font-size:18px}
 .plans.four .plan{padding-inline:5px}
 .plans.four .pturn.withGain,.plans.four .pturn.withGain .trainGain{font-size:10.5px;letter-spacing:0}
 .plans.four .pturn.longGain,.plans.four .pturn.longGain .trainGain{font-size:10px;letter-spacing:-.35px}
@@ -1050,13 +1046,11 @@ function renderPlanBody(){
     const sandbagTurnTight=p.lethal===false?'未斩杀':esc(p.h)+'动'
     const turn=game?(p.i===4?'沙包 '+sandbagTurn:expected):sandbagTurn
    const rate=game?p.history?.weightedWin:null
-   const rateText=Number.isFinite(rate)?(rate>0.9995&&rate<1?'>99.9':rate>0&&rate<0.0005?'&lt;0.1':String(+(rate*100).toFixed(1)))+'%':'—'
-    const forecast=game?'<div class="forecast" title="按当前先后手模式和对手摆法权重计算。双向要求两种顺序均胜。">预测胜率 <b class="winrate">'+rateText+'</b></div>':''
    const gain=scoreTiPo&&p.tiPoGain!=null&&(!game||p.estimated91&&rate>0)?'<span class="trainGain" title="'+(game?'预测胜局平均体魄收益':'预计体魄收益')+'">体魄'+(p.tiPoGain>=0?'+':'')+esc(p.tiPoGain)+'</span>':''
     const turnText=game?(p.i===4?'沙包'+sandbagTurnTight:expected):sandbagTurnTight
     const longTurn=game?(p.i===4?(p.lethal===false||p.h>=10):(!(Number(endMove)>0)||Number(endMove)>=10)):(p.lethal===false||p.h>=10)
     const rowClass=gain?' withGain'+(longTurn||String(p.tiPoGain).length>=4?' longGain':''):''
-   return btn('<div class="ptop"><span class="plabel">'+plabel+'</span>'+(tags?'<em class="ptag">'+tags+'</em>':'')+'</div><div class="pturn'+rowClass+'"><span>'+turnText+'</span>'+gain+'</div><b class="pdmg">'+esc(dmg)+'<small>总伤害</small></b>'+forecast,()=>{chosen[ci]=i;renderPlans()},cls)
+   return btn('<div class="ptop"><span class="plabel">'+plabel+'</span>'+(tags?'<em class="ptag">'+tags+'</em>':'')+'</div><div class="pturn'+rowClass+'"><span>'+turnText+'</span>'+gain+'</div><b class="pdmg">'+esc(dmg)+'<small>总伤害</small></b>',()=>{chosen[ci]=i;renderPlans()},cls)
  }).filter(Boolean))
  const p=chosenPlan()
  if(!p){body.innerHTML='<p class="note">本次没有符合条件的可验算方案。<br>当前为限时搜索，未找到不代表无解。</p>';return}
