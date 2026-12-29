@@ -32,9 +32,9 @@
 
 公开版 1.0.3 起，`overlay/bundled/` 中的新求解核与战斗数据会一起打入发布包：
 
-- `YxBattleSimBundled.dll` → `native/YxBattleSimBundled.dll`
-- `playadvisor_battle_config.json` → `data/playadvisor_battle_config.json`
-- `playadvisor_card_effects.json` → `data/playadvisor_card_effects.json`
+- `YxBattleSimBundled.dll` → `bundled/native/YxBattleSimBundled.dll`
+- `playadvisor_battle_config.json` → `bundled/data/battle_config.json`
+- `playadvisor_card_effects.json` → `bundled/data/card_effects.json`
 
 构建脚本会拒绝把 `native/YxBattleSim.dll`、`data/battle_config.json`、
 `data/card_effects.json` 这三个旧 canju 路径打进本 MOD。

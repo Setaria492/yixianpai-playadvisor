@@ -138,8 +138,8 @@ namespace DamageProbe {
         if(module!=IntPtr.Zero)throw new InvalidOperationException("求解库已加载，请重启助手");
         mod=Path.GetFullPath(mod);
         var dll=Path.Combine(mod,"native","YxBattleSimBundled.dll");
-        var config=Path.Combine(mod,"data","playadvisor_battle_config.json");
-        var effects=Path.Combine(mod,"data","playadvisor_card_effects.json");
+        var config=Path.Combine(mod,"data","battle_config.json");
+        var effects=Path.Combine(mod,"data","card_effects.json");
         if(!File.Exists(dll)||!File.Exists(config)||!File.Exists(effects)){
             dll=Path.Combine(mod,"native","YxBattleSim.dll");
             config=Path.Combine(mod,"data","battle_config.json");

@@ -15,7 +15,7 @@
 
 ## 内置求解核与战斗数据
 
-1.0.3 起，发布包自带 `native/YxBattleSimBundled.dll` 及
-`data/playadvisor_battle_config.json`、`data/playadvisor_card_effects.json`。
+1.0.3 起，发布包自带 `bundled/native/YxBattleSimBundled.dll` 及
+`bundled/data/battle_config.json`、`bundled/data/card_effects.json`。
 这些文件使用独立路径，不再在运行时读取 `com.yx.canju` 的文件。
 游戏数据及相关权利归原权利方。

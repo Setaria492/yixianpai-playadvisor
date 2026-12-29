@@ -166,11 +166,12 @@ class Window : Tool {
     static string SolverDir(string assistant){
         // Public 1.0.3 ships its own solver/data under neutral names so it can
         // run without com.yx.canju and coexist with the original canju mod.
-        if(File.Exists(Path.Combine(assistant,"native","YxBattleSimBundled.dll")) &&
-           File.Exists(Path.Combine(assistant,"data","playadvisor_battle_config.json")) &&
-           File.Exists(Path.Combine(assistant,"data","playadvisor_card_effects.json"))){
+        var bundled=Path.Combine(assistant,"bundled");
+        if(File.Exists(Path.Combine(bundled,"native","YxBattleSimBundled.dll")) &&
+           File.Exists(Path.Combine(bundled,"data","battle_config.json")) &&
+           File.Exists(Path.Combine(bundled,"data","card_effects.json"))){
             Log("solver bundled "+assistant);
-            return assistant;
+            return bundled;
         }
         const string id="com.yx.canju";
         var parent=Directory.GetParent(assistant).FullName;
