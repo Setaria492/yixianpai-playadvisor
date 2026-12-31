@@ -460,6 +460,7 @@ namespace DamageProbe {
             foe["cards"]=deck;
             data["foe"]=foe;
         }
+        data["useClientTemporaryCardTiming"]=true;
         return data;
     }
     public string Solve(){
