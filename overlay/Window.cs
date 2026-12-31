@@ -349,8 +349,14 @@ class Window : Tool {
             me["cards"]=all.Select(x=>Convert.ToInt32(x)).Where(x=>x>0).OrderBy(x=>x).Cast<object>().ToList();
             me.Remove("handCards");
         }
+        // 命元变化只刷新实时状态，不算新题，也不能打断正在进行的计算。
+        me.Remove("life");
+        var keyFoe=Json.GetObject(req,"foe");
+        if(keyFoe!=null)keyFoe.Remove("life");
         var key=new Obj(packet);
         key.Remove("caption");key.Remove("handCount");key.Remove("historyBoards");key.Remove("debug");
+        var keyStats=Json.GetObject(key,"stats");
+        if(keyStats!=null){keyStats=new Obj(keyStats);keyStats.Remove("life");key["stats"]=keyStats;}
         key["request"]=req;
         // Work on a deep copy as the original packet is still sent to the UI.
         key=Json.ParseObject(Json.Serialize(key));
