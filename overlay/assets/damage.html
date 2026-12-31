@@ -1149,7 +1149,7 @@ function toggleMustIdentity(key){
 }
 
 function conditions(){
- show('出牌约束','<div class="dsec"><h3>必带牌 <small id="more">'+must.filter(Boolean).length+'/3 · 须实际打出</small></h3><div class="req" id="req"></div></div><div class="duo" id="cols"></div><div class="dsec owned"><h3>全部持牌 <small id="heldCount"></small></h3><div class="chips" id="hand"></div></div><div class="dfoot"><button class="clear" id="clear">清空全部条件</button><span class="tip">换牌、炼化自动解除失效条件</span></div>')
+ show('出牌约束','<div class="dsec"><h3>必带牌 <small id="more">'+must.filter(Boolean).length+'/3 · 须实际打出</small></h3><div class="req" id="req"></div></div><div class="duo" id="cols"></div><div class="dfoot"><button class="clear" id="clear">清空全部条件</button><span class="tip">换牌、炼化自动解除失效条件</span></div>')
  fill('req',must.map((key,s)=>{
    const b=btn(key?esc(keyTitle(key)):'不指定',()=>chooseMust(s),'slot'+(key?'':' empty'))
    b.title=key?keyTitle(key):'不指定'
@@ -1171,12 +1171,6 @@ function conditions(){
      li.append(rn,b);list.append(li)
    }
    cols.append(col)
- }
- const hand=$('hand'),held=pool.filter(id=>id>0)
- $('heldCount').textContent=held.length+' 张'
- for(const key of sortedKeys()){
-   const q=keyQty[key]
-   hand.append(btn(esc(keyTitle(key)+(q>1?' ×'+q:'')),()=>cardMenu(key),'chip'))
  }
  $('clear').onclick=()=>{must=Array(3).fill(null);fixed=Array(8).fill(null);moves=Array.from({length:8},()=>[]);runeTurns={};commitPick();conditions()}
 }
