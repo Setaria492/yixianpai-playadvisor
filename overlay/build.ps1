@@ -72,7 +72,7 @@ foreach($n in 'UnityEngine.CoreModule','UnityEngine.UI','UnityEngine.UIModule','
 $pluginOpts=$pluginRefs | ForEach-Object { "/reference:$_" }
 $pluginOut="$stage\plugins\DamageProbe.dll"
 $pluginSrc=@("$overlay\Probe.cs","$overlay\Panel.cs","$overlay\PickRules.cs","$overlay\RuneHistory.cs",
-    "$root\Race.cs","$root\Scenario.cs","$root\Prediction.cs","$root\EffectNames.cs")
+    "$root\Sim.cs","$root\Scenario.cs","$root\Prediction.cs","$root\EffectNames.cs")
 Csc (@("/nologo","/noconfig","/nostdlib","/langversion:7.3","/target:library","/optimize+","/deterministic","/out:$pluginOut") + $pluginOpts + $pluginSrc)
 Write-Output "plugin compiled -> $pluginOut"
 
@@ -90,8 +90,8 @@ $hostRefs=@("$net\mscorlib.dll","$net\System.dll","$net\System.Core.dll","$net\S
     "$webview\lib\net462\Microsoft.Web.WebView2.WinForms.dll")
 $hostOpts=$hostRefs | ForEach-Object { "/reference:$_" }
 $hostOut="$stage\native\DamageWindow.exe"
-$hostSrc=@("$overlay\Window.cs","$overlay\Worker.cs","$overlay\EdgeDrawer.cs","$overlay\Hand93.cs","$overlay\Tags90.cs","$overlay\Bet87.cs","$overlay\Forecast85.cs",
-    "$root\Race.cs","$root\Scenario.cs","$root\Prediction.cs","$root\EffectNames.cs")
+$hostSrc=@("$overlay\Window.cs","$overlay\Worker.cs","$overlay\EdgeDrawer.cs",
+    "$root\Sim.cs","$root\Scenario.cs","$root\Prediction.cs","$root\EffectNames.cs")
 Csc (@("/nologo","/noconfig","/nostdlib","/langversion:latest","/platform:x64","/unsafe","/target:winexe","/optimize+","/out:$hostOut") + $hostOpts + $hostSrc)
 Write-Output "host compiled -> $hostOut"
 
@@ -139,6 +139,7 @@ foreach($f in $required){ Need (Join-Path $stage $f) "发布文件" }
 foreach($file in 'native\YxBattleSim.dll','data\battle_config.json','data\card_effects.json'){
     if(Test-Path -LiteralPath (Join-Path $stage $file)){throw "禁止打包与残局求解冲突的旧路径 $file"}
 }
+Copy-Item -LiteralPath (Join-Path $root "README.md") -Destination "$stage\README.md" -Force
 $hashes=[ordered]@{}
 Get-ChildItem -LiteralPath $stage -Recurse -File | Sort-Object FullName | ForEach-Object {
     $rel=$_.FullName.Substring($stage.Length+1).Replace('\','/')
@@ -153,7 +154,7 @@ $info | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$stage\build-info.js
 $packRoot=Join-Path $env:TEMP ("yxpack-"+[Guid]::NewGuid().ToString("N"))
 $packMod=Join-Path $packRoot $modId
 New-Item -ItemType Directory -Force $packMod | Out-Null
-foreach($n in @("manifest.json","plugins","native","assets","bundled")){
+foreach($n in @("manifest.json","README.md","plugins","native","assets","bundled")){
     Copy-Item -LiteralPath (Join-Path $stage $n) -Destination $packMod -Recurse
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem

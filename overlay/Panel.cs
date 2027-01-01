@@ -60,7 +60,7 @@ namespace DamageProbe {
             if(m==null || m.currentGameStatus==null || m.currentGameStatus.round!=round)return;
             searchSession=m.currentGameStatus.codeId.ToString(CultureInfo.InvariantCulture)+"/"+
                 m.currentGameStatus.beginTs.ToString(CultureInfo.InvariantCulture)+"/"+self;
-            history.Begin(m.currentGameStatus.codeId,m.currentGameStatus.beginTs,characterId,self,round,dataDir);
+            history.Begin(m.currentGameStatus.codeId,m.currentGameStatus.beginTs,characterId,self,round);
             if(self==history.OwnerUid && foe.Matched && foe.Player!=null)history.RememberOpponent(round,foe.Player.uid);
             var players=m.currentGameStatus.battlePlayerDatas;
             if(players!=null){
@@ -84,7 +84,6 @@ namespace DamageProbe {
             history.Capture(m.previousAllBattleResults);
             history.Capture(m.currentAllBattleResults);
             history.Capture(BattleManager.currentBattleResult);
-            history.Flush();
         }catch(Exception){ /* history is optional on clients which omit past results */ }
     }
     sealed class FoeRead {
@@ -186,7 +185,7 @@ namespace DamageProbe {
         return new Obj{{"known",owned!=null},{"items",items}};
     }
     static Obj Pending(string status,string message){
-        return new Obj{{"status",status},{"message",message},{"version","1.0.3"}};
+        return new Obj{{"status",status},{"message",message},{"version","1.0.4"}};
     }
     Obj BuildPacket(){
         // The last battle has no following placement tick to pick up its
@@ -198,7 +197,6 @@ namespace DamageProbe {
                 history.Capture(bm.previousAllBattleResults);
                 history.Capture(bm.currentAllBattleResults);
                 history.Capture(BattleManager.currentBattleResult);
-                history.Flush();
             }
         }catch{}
         diagStage="detect";
@@ -333,7 +331,7 @@ namespace DamageProbe {
                 herbs.Add(new Obj{{"id",herbKeys[i]},{"name",herbNames[i]},{"value",value}});
         }
         var runeChoices=new Items();
-        foreach(int id in Race.RuneIds)runeChoices.Add(new Obj{{"id",id},{"name",EffectNames.Get(id)}});
+        foreach(int id in SimRules.RuneIds)runeChoices.Add(new Obj{{"id",id},{"name",EffectNames.Get(id)}});
 
         var effects=new Obj{{"me",EffectSide(meIds)},{"foe",EffectSide(foeIds,true)}};
         var stats=new Obj{
@@ -367,7 +365,7 @@ namespace DamageProbe {
             debug["players"]=debugPlayers;
         }
         return new Obj{
-            {"status","ready"},{"version","1.0.3"},{"request",Json.Serialize(request)},
+            {"status","ready"},{"version","1.0.4"},{"request",Json.Serialize(request)},
             {"stats",stats},{"herbs",herbs},{"caption",caption},{"opponent",fo.Caption},
             {"searchSession",searchSession},{"foeBoards",fo.Matched?history.Boards(uid):null},{"foeStatus",fo.Status},{"hp",sim.estimated},{"offset",5},{"source",source},
             {"historyBoards",historyBoards},

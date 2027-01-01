@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Yx.Shared;
 using Obj=System.Collections.Generic.Dictionary<string,object>;
 namespace DamageProbe {
- // Scoped to one game session. Public per-round decks and opponent mappings
- // live only in memory in 1.0.3; no history-*.json files are written.
+  // Scoped to one game session. Public per-round decks and opponent mappings
+  // live only in memory; no history-*.json files are written or cleaned up.
  internal sealed class RuneHistory {
     readonly Dictionary<string,Dictionary<int,List<object>>> decks=new Dictionary<string,Dictionary<int,List<object>>>();
     readonly Dictionary<int,string> opponents=new Dictionary<int,string>();
@@ -47,7 +47,7 @@ namespace DamageProbe {
     public void Clear(){
         decks.Clear();opponents.Clear();round=0;game=0;beginTs=0;characterId=0;self="";loaded=false;
     }
-    public void Begin(long match,long started,long role,string me,int current,string dir){
+    public void Begin(long match,long started,long role,string me,int current){
         bool sameSession=loaded && game==match && beginTs==started && self!="";
         if(!sameSession){
             decks.Clear();opponents.Clear();round=0;
@@ -55,9 +55,6 @@ namespace DamageProbe {
         }
         round=current;
     }
-    // Public 1.0.3 no longer writes history-*.json.
-    // TODO(1.0.4): remove Flush() and the unused dir argument from Begin().
-    public void Flush(){}
     public void RememberOpponent(int when,string uid){
         if(game==0 || when<1 || String.IsNullOrEmpty(uid) || uid==self)return;
         opponents[when]=uid;

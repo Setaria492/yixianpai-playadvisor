@@ -30,7 +30,7 @@
 
 `overlay/generate_cards.py` 仅用于从同版战斗配置重新生成 `assets/cards.json`；正常构建直接使用仓库里已有的文件。
 
-公开版 1.0.3 起，`overlay/bundled/` 中的新求解核与战斗数据会一起打入发布包：
+公开版 1.0.3 起，`overlay/bundled/` 中的求解核与战斗数据会一起打入发布包；1.0.4 只使用其中的 `predict` 验算接口，不带公开的候选搜索编排或摆牌执行代码：
 
 - `YxBattleSimBundled.dll` → `bundled/native/YxBattleSimBundled.dll`
 - `playadvisor_battle_config.json` → `bundled/data/battle_config.json`
